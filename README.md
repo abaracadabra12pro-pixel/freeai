@@ -1,0 +1,2 @@
+# freeai
+FreeAI – állandó link
