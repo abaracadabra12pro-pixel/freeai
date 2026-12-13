@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="hu" data-theme="dark">
+<head>
+<meta name="generator" content="freeai-landing 3.7">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="referrer" content="no-referrer">
+<title>FreeAI</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTYiIGZpbGw9IiMxNzE3MTciLz48cGF0aCBkPSJNMTggMjJoMjhNMTggMzJoMjBNMTggNDJoMTIiIHN0cm9rZT0iI2VjZWNlYyIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGN4PSI0NiIgY3k9IjQyIiByPSI3IiBmaWxsPSIjZjViNTQ0Ii8+PC9zdmc+Cg==" type="image/svg+xml">
+<style>/* A telepített kliens indítóképernyője: ugyanaz a nyugodt sötét felület, mint az app; a borostyán pont „keres”. */
+.fb {
+  position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: 24px;
+  background: #212121; color: #ececec;
+  font: 16px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Ubuntu", "Noto Sans", sans-serif;
+  transition: opacity .35s ease, visibility .35s;
+}
+[data-theme="light"] .fb { background: #fff; color: #0d0d0d; }
+.fb.gone { opacity: 0; visibility: hidden; }
+.fb-card { width: min(380px, 100%); text-align: center; }
+.fb-logo { width: 76px; height: 76px; display: block; margin: 0 auto 18px; }
+.fb-l { stroke: #ececec; stroke-width: 5; stroke-linecap: round; fill: none; }
+.fb-dot { fill: #f5b544; transform-origin: 46px 42px; }
+.fb h1 { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: -.01em; }
+.fb-msg { margin: 6px 0 0; color: #b4b4b4; font-size: 14.5px; min-height: 22px; }
+[data-theme="light"] .fb-msg { color: #5d5d5d; }
+.fb-ver { margin: 26px 0 0; color: #8e8e8e; font-size: 12px; }
+
+/* keresés: a sorok egymás után „íródnak”, a pont lélegzik */
+.fb.searching .fb-l { stroke-dasharray: 30; animation: fb-write 1.6s cubic-bezier(.4, 0, .2, 1) infinite; }
+.fb.searching .l2 { animation-delay: .14s; }
+.fb.searching .l3 { animation-delay: .28s; }
+.fb.searching .fb-dot { animation: fb-pulse 1.6s ease-in-out infinite; }
+@keyframes fb-write { 0% { stroke-dashoffset: 30; opacity: .35; } 45%, 70% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: -30; opacity: .35; } }
+@keyframes fb-pulse { 0%, 100% { transform: scale(.82); opacity: .75; } 50% { transform: scale(1.12); opacity: 1; } }
+.fb.failed .fb-dot { fill: #8e8e8e; }
+
+.fb-fail { margin-top: 20px; }
+.fb-why { margin: 0 0 16px; color: #b4b4b4; font-size: 14.5px; }
+[data-theme="light"] .fb-why { color: #5d5d5d; }
+.fb-btn { font: inherit; font-size: 15px; font-weight: 600; padding: 10px 22px; border-radius: 999px; border: 0; cursor: pointer;
+  background: #ececec; color: #171717; }
+[data-theme="light"] .fb-btn { background: #0d0d0d; color: #fff; }
+.fb-btn.ghost { background: transparent; color: inherit; border: 1px solid rgba(127, 127, 127, .45); padding: 8px 16px; font-size: 14px; }
+.fb-btn:focus-visible, .fb-manual input:focus-visible, .fb-manual summary:focus-visible { outline: 2px solid #f5b544; outline-offset: 2px; }
+.fb-auto { margin: 10px 0 0; color: #8e8e8e; font-size: 12.5px; min-height: 19px; }
+.fb-manual { margin-top: 22px; text-align: left; font-size: 14px; }
+.fb-manual summary { cursor: pointer; color: #b4b4b4; text-align: center; list-style: none; }
+.fb-manual summary::-webkit-details-marker { display: none; }
+.fb-manual form { display: flex; gap: 8px; margin-top: 12px; }
+.fb-manual input { flex: 1; min-width: 0; font: inherit; font-size: 14px; padding: 8px 12px; border-radius: 10px;
+  border: 1px solid rgba(127, 127, 127, .45); background: transparent; color: inherit; }
+.fb-hint { margin: 8px 0 0; color: #8e8e8e; font-size: 12.5px; }
+.fb-err { color: #f26d6d; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fb.searching .fb-l, .fb.searching .fb-dot { animation: none; }
+  .fb { transition: none; }
+}
+</style>
+</head>
+<body>
+<div id="fai-boot" class="fb" role="status" aria-live="polite">
+  <div class="fb-card">
+    <svg class="fb-logo" viewBox="0 0 64 64" aria-hidden="true">
+      <rect width="64" height="64" rx="16" fill="#171717"/>
+      <path class="fb-l l1" d="M18 22h28"/><path class="fb-l l2" d="M18 32h20"/><path class="fb-l l3" d="M18 42h12"/>
+      <circle class="fb-dot" cx="46" cy="42" r="7"/>
+    </svg>
+    <h1>FreeAI</h1>
+    <p class="fb-msg" id="fbMsg">Kapcsolódás a szerverhez…</p>
+    <div class="fb-fail" id="fbFail" hidden>
+      <p class="fb-why" id="fbWhy">A FreeAI szerver most nem érhető el. Valószínűleg ki van kapcsolva, vagy nincs internetkapcsolat.</p>
+      <button class="fb-btn" type="button" id="fbRetry">Újrapróbálás</button>
+      <p class="fb-auto" id="fbAuto"></p>
+      <details class="fb-manual">
+        <summary>Van egy címed a szerverhez?</summary>
+        <form id="fbForm"><input id="fbUrl" type="url" inputmode="url" placeholder="https://…" aria-label="A szerver címe" spellcheck="false" autocomplete="off">
+          <button class="fb-btn ghost" type="submit">Csatlakozás</button></form>
+        <p class="fb-hint">A címet a FreeAI üzemeltetőjétől kapod (pl. https://valami.trycloudflare.com).</p>
+      </details>
+    </div>
+    <p class="fb-ver" id="fbVer"></p>
+  </div>
+</div>
+<script>window.FAI_CONFIG = {"id": "71f644d3b92dcc9e", "version": "3.7", "target": "Állandó link", "invite": "", "urls": [{"url": "https://nanometer-wimp-driller.ngrok-free.dev", "kind": "public"}], "relay": {"server": "https://ntfy.sh", "topic": "fai-e2YSdV9VzdrPZYp_foKj4JpS", "key": "BOhBy5a8U2FMAlCqygYexF94ltXbCsSmpeYJT6jOREArjujjeUKdNcm39MWhQlNg4HL8x0D7Gl8EW7ho7UaLohw"}, "built": 1797170342};</script>
+<script>/* FreeAI telepített kliens: megkeresi a szervert, majd onnan tölti be az app felületét.
+
+   Sorrend: ez a gép → helyi hálózat → saját állandó cím → az aláírt címközlés (ntfy) → a legutóbb működő cím.
+   A szerver azonosítóját (FAI_CONFIG.id) minden jelöltnél ellenőrizzük, a címközlés üzenetét pedig a szerver
+   nyilvános kulcsával: így egy idegen nem tudja más szerverre irányítani a klienst. A bejelentkezési token
+   ebben a fájlban (a böngésző helyi tárolójában) marad, ezért a szerver címének változása nem léptet ki. */
+(function () {
+  'use strict';
+  var C = window.FAI_CONFIG || {};
+  var KEY = { last: 'fai.last.' + C.id, token: 'fai.token.' + C.id };
+  var $ = function (s) { return document.getElementById(s); };
+  var boot = $('fai-boot');
+  var URL_OK = /^https?:\/\/[A-Za-z0-9.\-]+(:\d{1,5})?$/;
+
+  try { var th = localStorage.getItem('freeai.theme'); if (th === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) { /* nincs tároló */ }
+  $('fbVer').textContent = 'FreeAI ' + (C.version || '') + (C.target ? ' · ' + C.target : '');
+
+  function say(t) { $('fbMsg').textContent = t; }
+  function store(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* nincs tároló */ } }
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+  function withTimeout(ms, fn) {
+    var ctl = new AbortController();
+    var t = setTimeout(function () { ctl.abort(); }, ms);
+    return fn(ctl.signal).finally(function () { clearTimeout(t); });
+  }
+
+  /* egy jelölt cím: válaszol-e, és tényleg a mi szerverünk-e */
+  function probe(url, ms) {
+    if (!URL_OK.test(url)) return Promise.reject(new Error('hibás cím'));
+    return withTimeout(ms, function (signal) {
+      return fetch(url + '/ping.json', { signal: signal, cache: 'no-store', credentials: 'omit' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (!j || j.app !== 'freeai') throw new Error('nem FreeAI');
+          if (C.id && j.id !== C.id) throw new Error('másik FreeAI szerver');
+          return url;
+        });
+    });
+  }
+
+  function b64u(s) {
+    s = s.replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    var b = atob(s), a = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
+    return a;
+  }
+
+  /* az aláírt címközlés: a legfrissebb, a szerver kulcsával aláírt cím */
+  function relayUrl() {
+    var R = C.relay;
+    if (!R || !R.topic || !window.crypto || !crypto.subtle) return Promise.reject(new Error('nincs címközlés'));
+    var keyP = crypto.subtle.importKey('raw', b64u(R.key), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+    return withTimeout(9000, function (signal) {
+      return fetch(R.server + '/' + R.topic + '/json?poll=1&since=all', { signal: signal, cache: 'no-store', credentials: 'omit' })
+        .then(function (r) { return r.text(); });
+    }).then(function (text) {
+      var msgs = [];
+      text.split('\n').forEach(function (line) {
+        try {
+          var e = JSON.parse(line);
+          if (e.event !== 'message') return;
+          var m = JSON.parse(e.message);
+          if (m && typeof m.u === 'string' && URL_OK.test(m.u) && typeof m.t === 'number' && typeof m.s === 'string') msgs.push(m);
+        } catch (x) { /* nem a mi üzenetünk */ }
+      });
+      msgs.sort(function (a, b) { return b.t - a.t; });
+      return keyP.then(function (key) {
+        var i = 0;
+        function next() {
+          if (i >= msgs.length) throw new Error('nincs érvényes aláírt cím');
+          var m = msgs[i++];
+          var data = new TextEncoder().encode('freeai|' + C.id + '|' + m.u + '|' + m.t);
+          return crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, b64u(m.s), data)
+            .then(function (ok) { return ok ? m.u : next(); }, next);
+        }
+        return next();
+      });
+    });
+  }
+
+  /* a sorrend szerinti első működő cím: egy gyorsabb, de hátrébb álló jelölt megvárja az előtte állókat */
+  function firstInOrder(list) {
+    return new Promise(function (resolve, reject) {
+      var res = list.map(function () { return undefined; });
+      function check() {
+        for (var i = 0; i < res.length; i++) {
+          if (res[i] === undefined) return;
+          if (res[i]) return resolve(res[i]);
+        }
+        reject(new Error('nem található'));
+      }
+      list.forEach(function (p, i) {
+        p.then(function (v) { res[i] = v; check(); }, function () { res[i] = null; check(); });
+      });
+      if (!list.length) check();
+    });
+  }
+
+  function discover() {
+    var urls = (C.urls || []).slice();
+    var tasks = urls.map(function (u) { return probe(u.url, u.kind === 'public' ? 7000 : u.kind === 'local' ? 1500 : 2500); });
+    tasks.push(relayUrl().then(function (u) { return probe(u, 9000); }));
+    var last = load(KEY.last);
+    if (last && !urls.some(function (u) { return u.url === last; })) tasks.push(probe(last, 7000));
+    return firstInOrder(tasks);
+  }
+
+  var finding = null;
+  var CLIENT = window.FAI_CLIENT = {
+    base: '',
+    invite: C.invite || '',
+    token: function () { return load(KEY.token); },
+    setToken: function (t) { store(KEY.token, t || null); },
+    rediscover: function () {
+      if (!finding) {
+        finding = discover().then(function (u) { CLIENT.base = u; store(KEY.last, u); return u; },
+          function () { return null; }).finally(function () { finding = null; });
+      }
+      return finding;
+    },
+  };
+
+  /* az app felülete a szerverről: HTML-váz, stílus, majd a szkriptek sorban */
+  function loadApp(base) {
+    CLIENT.base = base;
+    store(KEY.last, base);
+    say('A felület betöltése…');
+    return fetch(base + '/', { cache: 'no-store', credentials: 'omit' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text();
+    }).then(function (html) {
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      var origin = new URL(base).origin;
+      var abs = function (v) { return v && v.charAt(0) === '/' && v.charAt(1) !== '/' ? base + v : v; };
+      // innentől szkript csak a szerverről jöhet; a hálózati kérés bármelyik címre mehet (a szerver címe változhat)
+      var csp = document.createElement('meta');
+      csp.httpEquiv = 'Content-Security-Policy';
+      csp.content = "default-src 'none'; script-src " + origin + "; style-src " + origin + " 'unsafe-inline'; img-src " + origin +
+        " data: blob:; font-src " + origin + "; connect-src http: https:; object-src 'none'; base-uri 'none'; form-action 'none'";
+      document.head.appendChild(csp);
+      var scripts = Array.prototype.map.call(doc.querySelectorAll('script[src]'), function (s) { return abs(s.getAttribute('src')); });
+      var styles = Array.prototype.map.call(doc.querySelectorAll('link[rel="stylesheet"]'), function (l) { return abs(l.getAttribute('href')); });
+      Array.prototype.forEach.call(doc.querySelectorAll('script'), function (s) { s.parentNode.removeChild(s); });
+      Array.prototype.forEach.call(doc.body.querySelectorAll('[src],[href]'), function (el) {
+        ['src', 'href'].forEach(function (a) { var v = el.getAttribute(a); if (v) el.setAttribute(a, abs(v)); });
+      });
+      return Promise.all(styles.map(function (h) {
+        return new Promise(function (ok, bad) {
+          var l = document.createElement('link');
+          l.rel = 'stylesheet'; l.href = h; l.onload = ok; l.onerror = function () { bad(new Error('stílus')); };
+          document.head.appendChild(l);
+        });
+      })).then(function () {
+        boot.insertAdjacentHTML('beforebegin', doc.body.innerHTML);
+        return scripts.reduce(function (p, src) {
+          return p.then(function () {
+            return new Promise(function (ok, bad) {
+              var s = document.createElement('script');
+              s.src = src; s.onload = ok; s.onerror = function () { bad(new Error('szkript')); };
+              document.body.appendChild(s);
+            });
+          });
+        }, Promise.resolve());
+      });
+    }).then(function () {
+      // megvárjuk, amíg az app megjeleníti a belépést vagy a beszélgetéseket, aztán eltűnik az indítókép
+      var t0 = Date.now();
+      (function wait() {
+        var a = document.getElementById('auth'), b = document.getElementById('app');
+        if ((a && !a.hidden) || (b && !b.hidden) || Date.now() - t0 > 8000) {
+          boot.classList.add('gone');
+          setTimeout(function () { if (boot.parentNode) boot.parentNode.removeChild(boot); }, 450);
+        } else setTimeout(wait, 60);
+      })();
+    });
+  }
+
+  var autoTimer = null;
+  function fail(why) {
+    boot.classList.remove('searching');
+    boot.classList.add('failed');
+    say('Nem sikerült csatlakozni.');
+    if (why) $('fbWhy').textContent = why;
+    $('fbFail').hidden = false;
+    var left = 20;
+    clearInterval(autoTimer);
+    autoTimer = setInterval(function () {
+      left--;
+      $('fbAuto').textContent = 'Újrapróbálás ' + left + ' másodperc múlva…';
+      if (left <= 0) start();
+    }, 1000);
+  }
+
+  function start() {
+    clearInterval(autoTimer);
+    $('fbAuto').textContent = '';
+    $('fbFail').hidden = true;
+    boot.classList.remove('failed');
+    boot.classList.add('searching');
+    say('Kapcsolódás a szerverhez…');
+    var slow = setTimeout(function () { say('A szerver keresése (helyi hálózat, internet)…'); }, 2600);
+    discover().then(function (base) {
+      clearTimeout(slow);
+      return loadApp(base).catch(function (e) {
+        fail('A szervert megtaláltam (' + base + '), de a felületét nem sikerült betölteni: ' + e.message + '.');
+      });
+    }, function () {
+      clearTimeout(slow);
+      fail();
+    });
+  }
+
+  $('fbRetry').onclick = start;
+  $('fbForm').onsubmit = function (e) {
+    e.preventDefault();
+    var v = $('fbUrl').value.trim().replace(/\/+$/, '');
+    if (v && !/^https?:\/\//i.test(v)) v = (/^[\d.]+(:\d+)?$/.test(v) ? 'http://' : 'https://') + v;
+    try { v = new URL(v).origin; } catch (x) { v = ''; }
+    if (!URL_OK.test(v)) { $('fbWhy').textContent = 'Ez nem tűnik webcímnek. Példa: https://valami.trycloudflare.com'; return; }
+    clearInterval(autoTimer);
+    say('A megadott cím ellenőrzése…');
+    probe(v, 8000).then(loadApp, function (e) {
+      $('fbWhy').textContent = 'Ezen a címen nem válaszol ez a FreeAI szerver (' + e.message + ').';
+      say('Nem sikerült csatlakozni.');
+    });
+  };
+  start();
+})();
+</script>
+</body>
+</html>
